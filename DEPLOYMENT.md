@@ -1,10 +1,10 @@
 # Deployment Guide — AWS Track A (EC2 + RDS MySQL)
 
-Dokumen ini berisi langkah lengkap deployment, pengujian, dan cleanup aplikasi **Inventory API** di **AWS Learner Lab** (`us-east-1`) menggunakan **Amazon EC2** dan **Amazon RDS MySQL**.
+Dokumen ini berisi langkah lengkap deployment, pengujian, dan cleanup aplikasi **Inventory API** di **AWS** (`ap-southeast-2` / Sydney) menggunakan **Amazon EC2** dan **Amazon RDS MySQL**.
 
-## 1. Prasyarat di AWS Learner Lab
-- Sesi **AWS Learner Lab** aktif (region **`us-east-1`**).
-- Gunakan **1 VPC yang sama** untuk EC2 dan RDS (pakai `Lab VPC` jika tersedia dengan Public + Private Subnet, atau `Default VPC` jika tidak ada).
+## 1. Prasyarat di AWS
+- Akun **AWS** aktif pada region **`ap-southeast-2` (Sydney)** *(dipilih karena `us-east-1` dibatasi oleh SCP akun organisasi)*.
+- Gunakan **1 VPC yang sama** untuk EC2 dan RDS (contoh as-built: `vpc-049d49fca0709adeb`).
 - Buat dua **Security Group**:
   - **`app-sg` (EC2):**
     - Inbound: `SSH (22)` dari `My IP`, dan `Custom TCP (3000)` dari `0.0.0.0/0`.
@@ -17,7 +17,7 @@ Dokumen ini berisi langkah lengkap deployment, pengujian, dan cleanup aplikasi *
 2. Isi konfigurasi utama:
    - DB instance identifier: `inventory-db`
    - Master username: `admin` (buat & catat password)
-   - Instance class: `db.t3.micro` (atau `db.t4g.micro`)
+   - Instance class: `db.t3.micro`
 3. Bagian **Connectivity**:
    - VPC: pilih VPC yang sama dengan EC2.
    - Public access: **No**.
@@ -30,8 +30,8 @@ Dokumen ini berisi langkah lengkap deployment, pengujian, dan cleanup aplikasi *
 1. Buka **EC2 > Launch instance**:
    - Name: `inventory-api-ec2`
    - AMI: **Amazon Linux 2023**
-   - Instance type: `t2.micro` / `t3.micro`
-   - Key pair: pilih `vockey` atau buat key pair baru (`.pem`)
+   - Instance type: `t3.micro`
+   - Key pair: pilih key pair yang sudah ada atau buat key pair baru (`.pem`)
    - Network settings: VPC yang sama, Auto-assign public IP **Enable**, Security Group **`app-sg`**.
 2. SSH ke EC2 lalu install Node.js 20, Git, dan PM2:
    ```bash

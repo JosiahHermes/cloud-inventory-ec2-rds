@@ -1,13 +1,13 @@
 # Inventory API — AWS Track A (EC2 + RDS MySQL)
 
-Repositori ini berisi implementasi layanan **Manajemen Inventaris (REST API)** yang di-deploy di **AWS Learner Lab** (`us-east-1`) menggunakan **Track A (Amazon EC2 + Amazon RDS MySQL)**.
+Repositori ini berisi implementasi layanan **Manajemen Inventaris (REST API)** yang di-deploy di **AWS** (`ap-southeast-2` / Sydney) menggunakan **Track A (Amazon EC2 + Amazon RDS MySQL)**.
 
 ## Gambaran Umum & Trade-offs
 Aplikasi ini digunakan untuk mencatat, memantau, memperbarui, dan menghapus data barang inventaris secara terstruktur dan persisten.
 
 ### Alasan Pemilihan Layanan (Trade-offs)
 - **Amazon EC2 vs Serverless (Lambda):** EC2 dipilih karena memberikan kontrol penuh terhadap runtime Node.js, environment variable, manajemen proses (PM2), serta memudahkan pengujian *failure & recovery* di tingkat OS/server, dengan trade-off perlu mengelola OS dan uptime instance secara manual.
-- **Amazon RDS MySQL vs Database Lokal di EC2:** RDS memisahkan lapisan penyimpanan dari lapisan komputasi sehingga data tetap persisten meskipun instance EC2 di-restart atau diganti, serta menyediakan isolasi jaringan via Security Group (`db-sg`) dengan trade-off biaya/kuota lab yang harus dimatikan setelah pengujian.
+- **Amazon RDS MySQL vs Database Lokal di EC2:** RDS memisahkan lapisan penyimpanan dari lapisan komputasi sehingga data tetap persisten meskipun instance EC2 di-restart atau diganti, serta menyediakan isolasi jaringan via Security Group (`db-sg`) dengan trade-off biaya/kuota resource yang harus dimatikan setelah pengujian.
 
 ## Arsitektur Sistem (As-Built)
 
@@ -18,11 +18,10 @@ flowchart LR
 ```
 
 ### Daftar Layanan AWS yang Digunakan
-1. **Amazon VPC (`us-east-1`):** Jaringan virtual tempat EC2 dan RDS berjalan.
-2. **Amazon EC2 (`t2.micro` / `t3.micro`, Amazon Linux 2023):** Server aplikasi backend Node.js/Express yang dijalankan dengan PM2.
-3. **Amazon RDS for MySQL (`db.t3.micro`, Private Access):** Database relasional terkelola untuk menyimpan tabel `inventory_items`.
+1. **Amazon VPC (`ap-southeast-2`, `vpc-049d49fca0709adeb`):** Jaringan virtual tempat EC2 dan RDS berjalan. *(Region `ap-southeast-2` / Sydney dipilih karena region `us-east-1` dibatasi oleh kebijakan SCP akun organisasi).*
+2. **Amazon EC2 (`inventory-api-ec2`, `t3.micro`, Amazon Linux 2023):** Server aplikasi backend Node.js/Express yang dijalankan dengan PM2 (Public IP: `3.25.152.112`).
+3. **Amazon RDS for MySQL (`inventory-db`, `db.t3.micro`, Private Access):** Database relasional terkelola (`Publicly accessible: No`) untuk menyimpan tabel `inventory_items`.
 4. **AWS Security Groups (`app-sg` & `db-sg`):** Firewall virtual; `app-sg` membuka port `22` (SSH dari IP admin) dan `3000` (API publik), sedangkan `db-sg` hanya membuka port `3306` dari `app-sg`.
-5. **IAM (`LabRole`):** Peran bawaan AWS Learner Lab tanpa membuat IAM user/key tambahan.
 
 ## Entitas Data: `inventory_items`
 
@@ -52,8 +51,8 @@ flowchart LR
 ## Langkah Deployment & Cleanup
 Panduan lengkap step-by-step dari pembuatan Security Group, RDS, EC2, inisialisasi database (`npm run db:init`), pengujian (`scripts/test-api.sh`), hingga cleanup resource tersedia di [DEPLOYMENT.md](DEPLOYMENT.md).
 
-## Catatan Penggunaan AWS Learner Lab
-Karena kredit di AWS Learner Lab terbatas, **hentikan dan hapus** instance EC2 (*Terminate*) serta database RDS (*Delete*) segera setelah pengambilan bukti pengujian dan rekaman video selesai.
+## Catatan Pengelolaan Resource AWS
+Untuk menghindari pemborosan biaya/kuota akun AWS, **hentikan dan hapus** instance EC2 (*Terminate*) serta database RDS (*Delete*) segera setelah pengambilan bukti pengujian dan rekaman video selesai.
 
 ## Penulis
 - **Nama:** `Josiah Hermes`
