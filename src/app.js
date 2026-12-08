@@ -9,6 +9,23 @@ const PORT = Number(process.env.PORT || 3000);
 
 app.use(express.json());
 
+/**
+ * Optional API key guard for /items when API_KEY is configured in .env.
+ */
+function requireApiKey(req, res, next) {
+  const configuredKey = process.env.API_KEY;
+  if (!configuredKey) {
+    return next();
+  }
+
+  const providedKey = req.header('x-api-key');
+  if (providedKey !== configuredKey) {
+    return res.status(401).json({ message: 'Unauthorized: API key tidak valid atau tidak disertakan' });
+  }
+
+  return next();
+}
+
 app.get('/', (req, res) => {
   res.json({
     service: 'Inventory API (AWS Track A: EC2 + RDS MySQL)',
@@ -29,7 +46,7 @@ app.get('/health', async (req, res) => {
   }
 });
 
-app.use('/items', itemsRouter);
+app.use('/items', requireApiKey, itemsRouter);
 
 app.use((req, res) => {
   res.status(404).json({ message: 'Endpoint tidak ditemukan' });
